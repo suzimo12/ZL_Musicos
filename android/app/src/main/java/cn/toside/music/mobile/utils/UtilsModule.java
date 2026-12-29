@@ -162,17 +162,7 @@ public class UtilsModule extends ReactContextBaseJavaModule {
 
   @ReactMethod
   public void isTVDevice(Promise promise) {
-    try {
-      if (BuildConfig.IS_TV_BUILD) {
-        promise.resolve(true);
-        return;
-      }
-      UiModeManager uiModeManager = (UiModeManager) reactContext.getSystemService(Context.UI_MODE_SERVICE);
-      boolean isTV = uiModeManager != null && uiModeManager.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
-      promise.resolve(isTV);
-    } catch (Exception e) {
-      promise.resolve(false);
-    }
+    promise.resolve(false);
   }
 
   @ReactMethod

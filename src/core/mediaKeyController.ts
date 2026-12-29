@@ -67,7 +67,8 @@ export const updateCustomMediaKeys = (nextMap: Record<number, MediaKeyAction>) =
 export const getCustomMediaKeys = (): Record<number, MediaKeyAction> => ({ ...customMap })
 
 export const runMediaKeyAction = (action: MediaKeyAction, source: string): boolean => {
-  if (!settingState.setting['tv.steeringWheelControl']) return false
+  // 手机版：通知栏/锁屏/蓝牙耳机媒体键必须始终可用，不受车机方控开关影响
+  if (settingState.setting['tv.steeringWheelControl'] === false && require('@/utils/tvMode').getCachedIsTV()) return false
   const now = Date.now()
   // 跨通道兜底去重：同一动作 300ms 内只执行一次（保证上一曲/下一曲不会一按跳两首）
   if (now - lastExecutedAt[action] < 300) return false

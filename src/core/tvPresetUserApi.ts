@@ -65,7 +65,6 @@ export const loadTVPresetUserApiCandidate = async(candidate: TVPresetUserApiCand
 }
 
 export const ensureTVPresetUserApi = async() => {
-  if (!getCachedIsTV()) return false
   if (Platform.OS !== 'android') return false
 
   triedPresetIds.clear()
@@ -85,7 +84,6 @@ export const ensureTVPresetUserApi = async() => {
 }
 
 export const tryNextTVPresetUserApiCandidate = async(failedId?: string) => {
-  if (!getCachedIsTV()) return false
   const removedSources = settingState.setting['common.tvRemovedSources'] ?? []
   if (failedId) triedPresetIds.add(failedId)
   const failedIndex = failedId ? TV_PRESET_USER_API_CANDIDATES.findIndex(item => item.id === failedId) : -1

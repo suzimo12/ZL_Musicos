@@ -20,52 +20,19 @@ export const hideModal = (componentId: string) => {
 }
 
 export const checkUpdate = async() => {
-  versionActions.setVersionInfo({ status: 'checking' })
-  let versionInfo: InitState['versionInfo'] = { ...versionState.versionInfo }
-  try {
-    const { version, desc, history } = await getVersionInfo()
-    versionInfo.newVersion = {
-      version,
-      desc,
-      history,
-    }
-  } catch (err) {
-    versionInfo.newVersion = {
-      version: '0.0.0',
-      desc: '',
+  // 定制手机版：不拉取上游官方版本信息，避免在线更新下载原版 APK 覆盖本定制版（含方案 D 与方控修复）
+  const cur = process.versions.app
+  versionActions.setVersionInfo({
+    status: 'idle',
+    isLatest: true,
+    isUnknown: false,
+    version: cur,
+    newVersion: {
+      version: cur,
+      desc: '当前为 ZL-Music 定制手机版，已内置黑胶播放页与媒体键优化。此版本不支持在线覆盖更新，请使用定制安装包升级。',
       history: [],
-    }
-  }
-  // const versionInfo = {
-  //   version: '1.9.0',
-  //   desc: '- 更新xxx\n- 修复xxx123的萨达修复xxx123的萨达修复xxx123的萨达修复xxx123的萨达修复xxx123的萨达',
-  //   history: [{ version: '1.8.0', desc: '- 更新xxx22\n- 修复xxx22' }, { version: '1.7.0', desc: '- 更新xxx22\n- 修复xxx22' }],
-  // }
-  if (versionInfo.newVersion.version == '0.0.0') {
-    versionInfo.isUnknown = true
-    versionInfo.status = 'error'
-  } else {
-    versionInfo.status = 'idle'
-    versionInfo.isUnknown = false
-    if (compareVer(versionInfo.version, versionInfo.newVersion.version) != -1) {
-      versionInfo.isLatest = true
-    }
-  }
-
-  versionActions.setVersionInfo(versionInfo)
-
-  if (!versionInfo.isLatest) {
-    if (versionInfo.isUnknown) {
-      const time = await getIgnoreVersionFailTipTime()
-      if (Date.now() - time < 7 * 86400000) return
-      saveIgnoreVersionFailTipTime(Date.now())
-      toast(global.i18n.t('version_tip_unknown'))
-    } else if (versionInfo.newVersion.version != await getIgnoreVersion()) {
-      showModal()
-    }
-  }
-  // console.log(compareVer(process.versions.app, versionInfo.version))
-  // console.log(process.versions.app, versionInfo.version)
+    },
+  })
 }
 
 export const downloadUpdate = () => {

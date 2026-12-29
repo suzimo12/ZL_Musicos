@@ -91,8 +91,21 @@ export default async() => {
         bootLog('TV preset User Api ensured.')
       }
     } else {
-      setApiSource(setting['common.apiSource'])
-      bootLog('Api inited.')
+      // 手机版：优先恢复上次音源（自定义脚本或预置源）；首次安装或音源已失效则自动加载内置预置源，开箱即听
+      const savedApi = setting['common.apiSource']
+      const validSaved = savedApi && (
+        userApiState.list.some(item => item.id === savedApi) ||
+        TV_PRESET_USER_API_CANDIDATES.some(item => item.id === savedApi) ||
+        apiSourceInfo.some(item => item.id === savedApi && !item.disabled)
+      )
+      if (validSaved) {
+        debugLog(`[音源] 手机启动恢复上次音源: ${savedApi}`)
+        setApiSource(savedApi)
+      } else {
+        await ensureTVPresetUserApi()
+        bootLog('Mobile preset User Api ensured.')
+      }
+      debugLog('Api inited.')
     }
   })()
 

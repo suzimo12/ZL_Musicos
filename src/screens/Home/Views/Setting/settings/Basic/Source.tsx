@@ -8,6 +8,7 @@ import { createStyle } from '@/utils/tools'
 import { setApiSource } from '@/core/apiSource'
 import { useI18n } from '@/lang'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
+import { TV_PRESET_USER_API_CANDIDATES } from '@/config/tvPresetUserApi'
 import { useSettingValue } from '@/store/setting/hook'
 import { useStatus, useUserApiList } from '@/store/userApi'
 import Button from '../../components/Button'
@@ -75,7 +76,14 @@ export default memo(() => {
 
       return status
     }
-    return userApiListRaw.map(api => {
+    const presetItems = TV_PRESET_USER_API_CANDIDATES.map(p => ({
+      id: p.id,
+      name: `${p.name}（内置）`,
+      label: `${p.name}[${p.id === apiSourceSetting ? getApiStatus() : t('setting_basic_source_status_success')}]`,
+      desc: '内置',
+      statusLabel: p.id === apiSourceSetting ? `[${getApiStatus()}]` : '[内置可用]',
+    }))
+    return [...presetItems, ...userApiListRaw.map(api => {
       const statusLabel = api.id == apiSourceSetting ? `[${getApiStatus()}]` : ''
       return {
         id: api.id,
@@ -83,11 +91,8 @@ export default memo(() => {
         label: `${api.name}${statusLabel}`,
         desc: [/^\d/.test(api.version) ? `v${api.version}` : api.version].filter(Boolean).join(', '),
         statusLabel,
-        // status: apiStatus.status,
-        // message: apiStatus.message,
-        // disabled: false,
       }
-    })
+    })]
   }, [userApiListRaw, apiStatus, apiSourceSetting, t])
 
   const modalRef = useRef<UserApiEditModalType>(null)

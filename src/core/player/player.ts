@@ -24,7 +24,7 @@ import { requestMsg } from '@/utils/message'
 import { getRandom } from '@/utils/common'
 import { filterList } from './utils'
 import BackgroundTimer from 'react-native-background-timer'
-import { checkIgnoringBatteryOptimization, checkNotificationPermission } from '@/utils/tools'
+import { checkIgnoringBatteryOptimization, checkNotificationPermission, toast } from '@/utils/tools'
 import { LIST_IDS } from '@/config/constant'
 import { addListMusics, removeListMusics } from '@/core/list'
 import { addDislikeInfo } from '@/core/dislikeList'
@@ -152,9 +152,11 @@ export const setMusicUrl = (musicInfo: LX.Music.MusicInfo | LX.Download.ListItem
   }).catch((err: any) => {
     console.log(err)
     setStatusText(err.message as string)
+    const songName = 'progress' in musicInfo ? musicInfo.metadata.musicInfo.name : musicInfo.name
     if (getCachedIsTV()) {
-      const songName = 'progress' in musicInfo ? musicInfo.metadata.musicInfo.name : musicInfo.name
       showTVToast(`${songName || '当前歌曲'} 播放失败，5 秒后自动切下一首`, { tone: 'warn', durationMs: 2600 })
+    } else {
+      toast(`${songName || '当前歌曲'} 播放失败（${err?.message || '音源异常'}）`, 'short')
     }
     global.app_event.error()
     addDelayNextTimeout()

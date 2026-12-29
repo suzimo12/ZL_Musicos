@@ -50,12 +50,15 @@ const registerPlaybackService = async() => {
     runMediaKeyAction('previous', 'MediaSession Previous')
   })
 
-  // 方控左右拨杆常映射为快进/快退媒体键：统一转为切歌（原 TrackPlayer 跳 15s 在方控上不符合直觉）
-  TrackPlayer.addEventListener(TPEvent.RemoteJumpForward, () => {
-    runMediaKeyAction('next', 'MediaSession FastForward')
+  // 手机线控/蓝牙耳机快进快退：跳转 ±15s（车机方控走 mediaKeyController 的按键映射）
+  TrackPlayer.addEventListener(TPEvent.RemoteJumpForward, async({ interval }: { interval: number }) => {
+    const pos = await TrackPlayer.getPosition()
+    const dur = await TrackPlayer.getDuration()
+    global.app_event.setProgress(Math.min(dur, pos + (interval || 15)))
   })
-  TrackPlayer.addEventListener(TPEvent.RemoteJumpBackward, () => {
-    runMediaKeyAction('previous', 'MediaSession Rewind')
+  TrackPlayer.addEventListener(TPEvent.RemoteJumpBackward, async({ interval }: { interval: number }) => {
+    const pos = await TrackPlayer.getPosition()
+    global.app_event.setProgress(Math.max(0, pos - (interval || 15)))
   })
 
   TrackPlayer.addEventListener(TPEvent.RemoteStop, () => {

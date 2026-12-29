@@ -1,30 +1,14 @@
-import { Platform } from 'react-native'
-import { isTVDevice } from '@/utils/nativeModules/utils'
-
-let resolved = false
-let cachedIsTV = false
-let resolvePromise: Promise<boolean> | null = null
-
+/**
+ * 手机版构建：固定非 TV 模式（纯触屏交互，不走电视焦点引擎 / TV 路由 / 方控学习链路）。
+ */
 export function getCachedIsTV(): boolean {
-  return cachedIsTV
+  return false
 }
 
 export function isTVResolved(): boolean {
-  return resolved
+  return true
 }
 
 export async function resolveIsTV(): Promise<boolean> {
-  if (resolved) return cachedIsTV
-  if (!resolvePromise) {
-    resolvePromise = (async() => {
-      try {
-        cachedIsTV = await isTVDevice()
-      } catch {
-        cachedIsTV = Platform.isTV ?? false
-      }
-      resolved = true
-      return cachedIsTV
-    })()
-  }
-  return resolvePromise
+  return false
 }

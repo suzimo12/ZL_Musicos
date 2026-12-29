@@ -194,7 +194,7 @@ export default async(setting: LX.AppSetting) => {
       if (!global.lx.apiInitPromise[1]) global.lx.apiInitPromise[2](true)
     } else {
       debugLog(`[音源] 初始化失败: ${info.name} (${info.id}) - ${errorMessage || '未知原因'}`)
-      if (getCachedIsTV() && /^tv_preset_/.test(info.id)) {
+      if (/^tv_preset_/.test(info.id)) {
         // 先尝试自动切换到下一个内置预置源；只有全部候选都耗尽后才落定 apiInitPromise(false) 并明确弹窗告知
         void tryNextTVPresetUserApiCandidate(info.id).then(switched => {
           if (switched) {
@@ -204,7 +204,7 @@ export default async(setting: LX.AppSetting) => {
           if (!global.lx.apiInitPromise[1]) global.lx.apiInitPromise[2](false)
           void tipDialog({
             title: '内置音源不可用',
-            message: `${global.i18n.t('user_api__init_failed_alert', { name: info.name })}\n${errorMessage || '接口无响应'}\n\n可前往「设置 → 手机扫码导入」导入其他可用音源。`,
+            message: `${global.i18n.t('user_api__init_failed_alert', { name: info.name })}\n${errorMessage || '接口无响应'}\n\n可前往「设置 → 基本设置 → 音源管理」切换或导入其他音源。`,
             btnText: global.i18n.t('ok'),
           })
         }).catch(() => {

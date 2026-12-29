@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build Mobile APK
 
 on:
   push:
-    branches: [master, dev]
+    branches: [master, dev, mobile]
   workflow_dispatch:
 
 permissions:
@@ -60,7 +60,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZL_Musicos-debug-apk-${{ github.ref_name }}
+          name: ZL_Musicos-Mobile-APK-${{ github.ref_name }}
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
 
@@ -91,52 +91,5 @@ jobs:
           echo "Release ${TAG} assets:"
           gh release view "${TAG}" --json assets -q '.assets[].name'
 
-      # master 发版后自动重写 publish/tv-version.json（v1.9.23 更新分发链）：
-      # 旧版本 App 的「检查更新」读这个清单；下载链接带国内可达镜像前缀。
-      # [skip ci] 防止这次回写再触发一轮构建。
-      - name: Refresh tv-version.json manifest (master)
-        if: github.ref == 'refs/heads/master'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -e
-          VER=$(node -p "require('./package.json').version")
-          TAG="v${VER}"
-          python3 - "$TAG" <<'PYEOF'
-          import json, subprocess, sys
-          tag = sys.argv[1]
-          out = subprocess.check_output(["gh", "api", f"repos/${{ github.repository }}/releases/tags/{tag}"], text=True)
-          rel = json.loads(out)
-          mirror = "https://ghfast.top/"
-          assets = []
-          for a in rel.get("assets", []):
-              name = a["name"]
-              abi = None
-              for cand in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal"):
-                  if name.lower().endswith(f"-{cand}.apk"):
-                      abi = cand
-                      break
-              if not abi:
-                  continue
-              assets.append({"abi": abi, "name": name, "url": mirror + a["browser_download_url"], "size": a["size"]})
-          raw_body = (rel.get("body") or "").strip()
-          manifest = {
-              "version": tag[1:],
-              "tagName": tag,
-              "releaseUrl": rel.get("html_url", ""),
-              "body": raw_body or (rel.get("name") or tag),
-              "assets": assets,
-          }
-          with open("publish/tv-version.json", "w") as f:
-              json.dump(manifest, f, ensure_ascii=False, indent=2)
-          print(f"manifest written: {tag}, {len(assets)} assets")
-          PYEOF
-          if git diff --quiet publish/tv-version.json; then
-            echo "manifest unchanged, skip commit"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add publish/tv-version.json
-            git commit -m "chore: tv-version.json -> ${TAG}（CI 自动维护） [skip ci]"
-            git push
-          fi
+      # 手机版独立构建：不回写车机版更新清单 tv-version.json，避免影响车机端在线更新源。
+      # APK 已同时通过上方 Artifact 与本仓库 Releases 提供下载。
