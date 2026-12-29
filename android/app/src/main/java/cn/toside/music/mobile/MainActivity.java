@@ -31,6 +31,12 @@ public class MainActivity extends NavigationActivity {
   private long swallowedDownTime = -1;
   private int swallowedKeyCode = KeyEvent.KEYCODE_UNKNOWN;
 
+  private TVSplashOverlayView splashOverlay;
+  private boolean homeReady = false;
+  // 主动退出应用时置 true：待 MainActivity 完整走完 onPause -> onStop -> onDestroy 交回系统桌面后再结束空进程，
+  // 杜绝 Sony Bravia / Android TV 将前台硬杀误判为崩溃并自动重启应用（Issue #29）
+  private static volatile boolean pendingProcessExit = false;
+
   /** 用户在「方控按键学习」中绑定的自定义按键码集合：命中后在 Activity 直接消费并广播给 JS 全局媒体键控制器 */
   private static volatile Set<Integer> customMediaKeyCodes = new HashSet<>();
   private static long lastUnknownKeyLogAt = 0L;
