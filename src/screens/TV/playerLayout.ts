@@ -57,17 +57,26 @@ export const buildPlayerLayout = (screenWidth: number, screenHeight: number, met
     const dockH = s(312)
     const bottomGap = s(32)
     const dockTop = h - dockH - bottomGap
-    // 黑胶尺寸自适应竖向空间：留足歌名+歌词+控制台高度
-    const maxDiscForHeight = Math.max(s(340), Math.min(w - padX * 2 - s(120), dockTop - s(118) - s(318)))
-    const discSize = Math.min(w - padX * 2 - s(72), s(560), maxDiscForHeight)
-    const albumLeft = Math.round((w - discSize) / 2)
-    const albumTop = Math.max(s(92), Math.min(s(112), Math.round(dockTop * 0.12)))
-
-    const identityTop = albumTop + discSize + s(24)
+    // 歌名 + 歌手行高（先算，供黑胶与歌词区共用）
     const titleLineH = Math.max(34, s(48))
     const metaH = Math.max(24, s(30))
     const identityBlockH = titleLineH + s(8) + metaH
 
+    // 歌词区按 5 行（当前行 ±2）预留：行高/间距与 Player 的 splitLyricStageMetrics 一致
+    const translationFontSize = Math.max(16, s(20))
+    const lyricNeededH = Math.max(34, s(52)) + 8 * 2
+      + (Math.max(28, s(38)) + 5 * 2) * 2
+      + (Math.max(24, s(34)) + 5 * 2) * 2
+      + Math.round(translationFontSize * 1.38) + 6
+
+    // 黑胶尺寸自适应竖向空间：留足歌名 + 5 行歌词 + 控制台高度
+    const albumTop = Math.max(s(92), Math.min(s(112), Math.round(dockTop * 0.12)))
+    const discLimitByLyric = dockTop - albumTop - s(24) - identityBlockH - s(20) - s(20) - lyricNeededH
+    const maxDiscForHeight = Math.max(s(300), Math.min(w - padX * 2 - s(120), discLimitByLyric))
+    const discSize = Math.min(w - padX * 2 - s(72), s(560), maxDiscForHeight)
+    const albumLeft = Math.round((w - discSize) / 2)
+
+    const identityTop = albumTop + discSize + s(24)
     const lyricTop = identityTop + identityBlockH + s(20)
     const lyricHeight = Math.max(s(120), dockTop - lyricTop - s(20))
 
@@ -91,10 +100,10 @@ export const buildPlayerLayout = (screenWidth: number, screenHeight: number, met
       lyricTextActive: { fontSize: Math.max(26, s(40)), lineHeight: Math.max(34, s(52)) },
       lyricTextNear: { fontSize: Math.max(20, s(28)), lineHeight: Math.max(28, s(38)) },
       lyricTextFar: { fontSize: Math.max(18, s(24)), lineHeight: Math.max(24, s(34)) },
-      translation: { fontSize: Math.max(16, s(20)) },
+      translation: { fontSize: translationFontSize },
       dockOverlay: { left: padX, right: padX, bottom: bottomGap },
-      controlSmall: Math.max(46, s(64)),
-      controlPrimary: Math.max(64, s(92)),
+      controlSmall: Math.max(50, s(70)),
+      controlPrimary: Math.max(72, s(100)),
       backdropBlur: 34,
       backdropInsetX: s(160),
       backdropInsetY: s(130),
@@ -143,8 +152,8 @@ export const buildPlayerLayout = (screenWidth: number, screenHeight: number, met
     lyricTextFar: { fontSize: Math.max(17, s(22)), lineHeight: Math.max(24, s(32)) },
     translation: { fontSize: Math.max(14, s(18)) },
     dockOverlay: { left: padX, right: padX, bottom: bottomGap },
-    controlSmall: Math.max(40, s(52)),
-    controlPrimary: Math.max(52, s(72)),
+    controlSmall: Math.max(44, s(58)),
+    controlPrimary: Math.max(58, s(78)),
     backdropBlur: 34,
     backdropInsetX: s(160),
     backdropInsetY: s(130),

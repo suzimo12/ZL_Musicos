@@ -11,6 +11,9 @@ test('方案 D 竖屏（博越 L 13.2 寸 900×1200 逻辑尺寸）：黑胶居�
   ok(l.songIdentityTop >= l.albumColumn.top + l.discSize, '歌名位于黑胶下方')
   ok(l.lyricColumn.top >= l.songIdentityTop + l.songIdentityHeight, '歌词位于歌名信息块下方不重叠')
   ok(l.lyricColumn.top + l.lyricColumn.height <= 1200 - l.dockOverlay.bottom - 220, '歌词区位于常驻控制坞上方')
+  // 5 行歌词（当前行 ±2，含翻译）所需高度：active(行高+16) + 2×near(行高+10) + 2×far(行高+10) + 翻译行高 + 6
+  const lyricNeeded = l.lyricTextActive.lineHeight + 16 + (l.lyricTextNear.lineHeight + 10) * 2 + (l.lyricTextFar.lineHeight + 10) * 2 + Math.round(l.translation.fontSize * 1.38) + 6
+  ok(l.lyricColumn.height >= lyricNeeded, `歌词区应放得下 5 行，实际 ${l.lyricColumn.height} < 需要 ${lyricNeeded}`)
   eq(l.lyricColumn.left, l.padX, '歌词左对齐在页边距处')
   ok(l.dockOverlay.left >= 0 && l.dockOverlay.right > 0 && l.dockOverlay.left === l.dockOverlay.right)
   ok(l.dockOverlay.left >= l.padX - 1 && l.dockOverlay.left === l.dockOverlay.right && l.dockOverlay.left > 0, '控制台左右边距对称且不出屏')

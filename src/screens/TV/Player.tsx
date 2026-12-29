@@ -19,7 +19,7 @@ import TVDialog, { showTVDialog } from '@/components/TV/TVDialog'
 import { showTVToast } from '@/components/TV/TVToast'
 import { focusTVTargetByRef } from '@/components/TV/tvFocusManager'
 import { useNavigationComponentDidDisappear } from '@/navigation/hooks'
-import { getTVLayoutMetrics, tvColors, tvFont, tvSize } from '@/theme/tv'
+import { getTVLayoutMetrics, tvColors, tvFont, tvSize, tvTokens } from '@/theme/tv'
 import { useTVSmoothMode, useTVTheme } from '@/theme/tvTheme'
 import { pop } from '@/navigation'
 import { useIsPlay, usePlayMusicInfo, usePlayerMusicInfo, useProgress } from '@/store/player/hook'
@@ -731,7 +731,7 @@ function TVPlayer({ componentId }: { componentId: string }) {
         {!fullscreenLyrics ? (
           <View style={styles.stageRoot}>
             {/* 顶部简洁状态栏：左侧歌单来源/返回，右侧播放列表快捷入口 */}
-            <View style={[styles.topHeader, { paddingHorizontal: appleLayout.padX, top: appleLayout.isPortrait ? 28 : 20 }]}>
+            <View style={[styles.topHeader, { paddingHorizontal: appleLayout.padX, top: tvTokens.pagePadY }]}>
               {showTouchBackButton ? <TVTouchBackButton componentId={componentId} light={isLightTheme} onPress={handleTouchBack} /> : null}
               <TVText variant="caption" color={isLightTheme ? 'rgba(17,24,39,0.55)' : 'rgba(255,255,255,0.62)'} style={styles.topHeaderText} numberOfLines={1}>
                 {tvText.nowPlaying}
@@ -838,7 +838,7 @@ function TVPlayer({ componentId }: { componentId: string }) {
                   mode="split"
                   trackId={musicInfo.id ?? ''}
                   parsedWordLines={parsedWordLines}
-                  windowNeighbors={1}
+                  windowNeighbors={2}
                   isSmoothMode={isSmoothMode}
                   isPlay={isPlay}
                   playbackRate={playbackRate}
@@ -1049,7 +1049,7 @@ function TVPlayer({ componentId }: { componentId: string }) {
         {!fullscreenLyrics ? (
           <View style={[styles.dockOverlay, appleLayout.dockOverlay, { paddingHorizontal: appleLayout.isPortrait ? 20 : 24, paddingVertical: appleLayout.isPortrait ? 18 : 14, borderRadius: appleLayout.isPortrait ? 32 : 26, borderWidth: 1, backgroundColor: isLightTheme ? 'rgba(255,255,255,0.90)' : 'rgba(24,26,34,0.88)', borderColor: isLightTheme ? 'rgba(15,23,42,0.10)' : 'rgba(255,255,255,0.14)' }]}>
             <TVPlayerLiveDock light={isLightTheme} style={styles.dock} controlsStyle={undefined} layout="inline">
-              <View style={[styles.primaryControls, { gap: appleLayout.isPortrait ? 22 : 28 }]}>
+              <View style={[styles.primaryControls, { gap: appleLayout.isPortrait ? 36 : 40 }]}>
                 <TVRoundControl ref={modeFocus.ref as any} label={getPlayModeName(playMode)} iconName={getPlayModeIconName(playMode)} light={isLightTheme} size={appleLayout.controlSmall} onPress={togglePlayMode} onTVFocusChange={handleControlFocusChange} accessibilityLabel={getPlayModeName(playMode)} nextFocusUp={lyricSelfHandle ?? modeSelfHandle} nextFocusLeft={modeSelfHandle} nextFocusRight={prevSelfHandle ?? playSelfHandle ?? modeSelfHandle} nextFocusDown={queueSelfHandle ?? modeSelfHandle} />
                 <TVRoundControl ref={prevFocus.ref as any} label={tvText.controlPrev} iconName="prevMusic" light={isLightTheme} size={appleLayout.controlSmall} onPress={handlePrevPress} onTVFocusChange={handleControlFocusChange} accessibilityLabel={tvText.controlPrev} nextFocusUp={lyricSelfHandle ?? prevSelfHandle} nextFocusLeft={modeSelfHandle ?? prevSelfHandle} nextFocusRight={playSelfHandle ?? prevSelfHandle} nextFocusDown={topQueueSelfHandle ?? prevSelfHandle} />
                 <TVRoundControl ref={playFocus.ref as any} label={showAsPlaying ? tvText.pause : tvText.playNow} iconName={showAsPlaying ? 'pause' : 'play'} primary light={isLightTheme} size={appleLayout.controlPrimary} onPress={handleTogglePlay} onTVFocusChange={handleControlFocusChange} hasTVPreferredFocus nextFocusUp={lyricSelfHandle ?? playSelfHandle} nextFocusLeft={prevSelfHandle ?? modeSelfHandle ?? playSelfHandle} nextFocusRight={nextSelfHandle ?? playSelfHandle} nextFocusDown={queueSelfHandle ?? playSelfHandle} />
