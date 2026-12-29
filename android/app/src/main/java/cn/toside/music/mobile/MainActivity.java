@@ -256,7 +256,7 @@ public class MainActivity extends NavigationActivity {
     // 媒体扩展键、功能键等不触发原生文本框输入的按键在学习/使用时直接消费，防止车机弹出原生浮层
     return (keyCode >= 85 && keyCode <= 90) || keyCode == KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK
       || keyCode == KeyEvent.KEYCODE_MEDIA_EJECT || keyCode >= 131 && keyCode <= 183
-      || keyCode >= KeyEvent.KEYCODE_FUNCTION_F1;
+      || keyCode >= KeyEvent.KEYCODE_F1;
   }
 
   private boolean dispatchTVRemoteEvent(KeyEvent event) {
