@@ -1750,7 +1750,8 @@ function TVHome({ componentId }: { componentId: string }) {
           </View>
         ) : null}
       </TVAppleScaffold>
-      <TVPactModal visible={shouldShowTVPactModal(pactAccepted)} onAccept={handleAcceptPact} />    </View>
+      <TVPactModal visible={shouldShowTVPactModal(pactAccepted)} onAccept={handleAcceptPact} />
+    </View>
   )
 }
 
