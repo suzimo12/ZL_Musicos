@@ -39,8 +39,6 @@ interface Props {
   isLight: boolean
   glowColor: string
   metrics: TVLyricStageMetrics
-  /** split 模式把歌词行在整块歌词区（歌名下方 → 控制坞上方）内均匀铺满 */
-  fillHeight?: boolean
 }
 
 const GLIDE_DURATION_MS = 420
@@ -66,7 +64,6 @@ const TVLyricStage = ({
   isLight,
   glowColor,
   metrics,
-  fillHeight = false,
 }: Props) => {
   const isFullscreen = mode === 'fullscreen'
   const palette = getTVLyricPalette(isLight)
@@ -183,7 +180,6 @@ const TVLyricStage = ({
                 paddingRight: metrics.paddingRight ?? 0,
                 alignItems: 'stretch',
               },
-          !isFullscreen && fillHeight ? styles.columnFill : null,
           {
             opacity: stageOpacity,
             transform: [{ translateY: scrollY }],
@@ -214,11 +210,9 @@ const TVLyricStage = ({
           const rowStyle: ViewStyle = isFullscreen
             ? (item.active ? styles.fsRowActive : styles.fsRowInactive)
             : {
-                marginVertical: fillHeight
-                  ? 0
-                  : (item.active
-                    ? (metrics.activeRowMarginV ?? 11)
-                    : (metrics.inactiveRowMarginV ?? 4)),
+                marginVertical: item.active
+                  ? (metrics.activeRowMarginV ?? 11)
+                  : (metrics.inactiveRowMarginV ?? 4),
               }
 
           const translationStyle: TextStyle = {
@@ -312,10 +306,6 @@ const styles: Record<string, ViewStyle> = {
   column: {
     flexGrow: 0,
     justifyContent: 'center',
-  },
-  columnFill: {
-    flex: 1,
-    justifyContent: 'space-around',
   },
   fsRowActive: {
     width: '100%',

@@ -147,7 +147,6 @@ const TVPlayerLiveLyricStage = memo(({
   isLight,
   glowColor,
   metrics,
-  fillHeight,
 }: {
   mode: 'split' | 'fullscreen'
   trackId: string
@@ -159,7 +158,6 @@ const TVPlayerLiveLyricStage = memo(({
   isLight: boolean
   glowColor: string
   metrics: TVLyricStageMetrics
-  fillHeight?: boolean
 }) => {
   const lyricPlay = useLrcPlay()
   const lyricLines = useLrcSet()
@@ -204,7 +202,6 @@ const TVPlayerLiveLyricStage = memo(({
       isLight={isLight}
       glowColor={glowColor}
       metrics={metrics}
-      fillHeight={fillHeight}
     />
   )
 })
@@ -469,6 +466,22 @@ function TVPlayer({ componentId }: { componentId: string }) {
     return () => { unregisterTVPlayerScope(componentId) }
   }, [componentId])
 
+  // 歌词区铺满：按歌词区实际高度算行数（放得下 5 行取 ±2，否则 ±1）与行上下间距，让行均匀分布到控制坞上方
+  const splitLyricRowLayout = useMemo(() => {
+    const h = appleLayout.lyricColumn.height
+    const activeLH = appleLayout.lyricTextActive.lineHeight
+    const nearLH = appleLayout.lyricTextNear.lineHeight
+    const farLH = appleLayout.lyricTextFar.lineHeight
+    const transLH = Math.round(appleLayout.translation.fontSize * 1.38)
+    const transGap = 6
+    const fixed5 = activeLH + nearLH * 2 + farLH * 2 + transLH + transGap
+    const neighbors = h >= fixed5 ? 2 : 1
+    const rowCount = neighbors * 2 + 1
+    const fixed = neighbors === 2 ? fixed5 : activeLH + nearLH * 2 + transLH + transGap
+    const margin = Math.max(2, Math.min(48, Math.floor((h - fixed) / (rowCount * 2))))
+    return { neighbors, rowMarginV: margin }
+  }, [appleLayout])
+
   const splitLyricStageMetrics = useMemo<TVLyricStageMetrics>(() => ({
     activeFontSize: appleLayout.lyricTextActive.fontSize,
     activeLineHeight: appleLayout.lyricTextActive.lineHeight,
@@ -478,21 +491,11 @@ function TVPlayer({ componentId }: { componentId: string }) {
     farLineHeight: appleLayout.lyricTextFar.lineHeight,
     translationFontSize: appleLayout.translation.fontSize,
     translationLineHeight: Math.round(appleLayout.translation.fontSize * 1.38),
-    activeRowMarginV: appleLayout.isPortrait ? 8 : 11,
-    inactiveRowMarginV: appleLayout.isPortrait ? 5 : 4,
+    activeRowMarginV: splitLyricRowLayout.rowMarginV,
+    inactiveRowMarginV: splitLyricRowLayout.rowMarginV,
     paddingRight: appleLayout.lyricContent.paddingRight,
     translationMarginTop: 6,
-  }), [appleLayout])
-
-  // 歌词行数按歌词区实际高度自适应：放得下 5 行（当前行 ±2，铺满模式无额外行间距）就取 2，否则退回 3 行
-  const splitLyricWindowNeighbors = useMemo(() => {
-    const need5 = splitLyricStageMetrics.activeLineHeight
-      + splitLyricStageMetrics.nearLineHeight * 2
-      + splitLyricStageMetrics.farLineHeight * 2
-      + splitLyricStageMetrics.translationLineHeight
-      + splitLyricStageMetrics.translationMarginTop
-    return appleLayout.lyricColumn.height >= need5 ? 2 : 1
-  }, [appleLayout.lyricColumn.height, splitLyricStageMetrics])
+  }), [appleLayout, splitLyricRowLayout])
 
   const fsLyricStageMetrics = useMemo<TVLyricStageMetrics>(() => ({
     activeFontSize: fsLyricMetrics.activeFontSize,
@@ -851,8 +854,7 @@ function TVPlayer({ componentId }: { componentId: string }) {
                   mode="split"
                   trackId={musicInfo.id ?? ''}
                   parsedWordLines={parsedWordLines}
-                  windowNeighbors={splitLyricWindowNeighbors}
-                  fillHeight
+                  windowNeighbors={splitLyricRowLayout.neighbors}
                   isSmoothMode={isSmoothMode}
                   isPlay={isPlay}
                   playbackRate={playbackRate}
